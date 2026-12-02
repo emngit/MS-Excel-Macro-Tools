@@ -2257,10 +2257,6 @@ Public Sub GenerateDBW()
     lastOut = FIRST_ROW + m - 1
 
     '--- create the output sheet from the template ---
-    tplPath = ThisWorkbook.Path & "\RAW Files\" & TEMPLATE_FILE
-    If Len(Dir(tplPath)) = 0 Then
-        Err.Raise vbObjectError + 2030, "modDBW", "The DBW template was not found:" & vbCrLf & tplPath
-    End If
     clmNo = InfoText(wsD, 5)
     shName = SafeSheetName("DBW " & clmNo)
     If Len(Trim$(clmNo)) = 0 Then shName = "DBW"
@@ -2268,11 +2264,31 @@ Public Sub GenerateDBW()
     Application.DisplayAlerts = False
     Set wsO = SheetByName(shName)
     If Not wsO Is Nothing Then wsO.Delete
-    Set wbT = Workbooks.Open(tplPath, UpdateLinks:=0, ReadOnly:=True)
-    wbT.Worksheets(1).Copy After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count)
-    Set wsO = ActiveSheet
-    wbT.Close SaveChanges:=False
-    Set wbT = Nothing
+
+    '1. Try internal template sheet first (standalone support)
+    Dim wsTpl As Worksheet
+    Set wsTpl = SheetByName("DBW Template")
+    If wsTpl Is Nothing Then Set wsTpl = SheetByName("Template")
+    If wsTpl Is Nothing Then Set wsTpl = SheetByName("DBWTemplate")
+
+    If Not wsTpl Is Nothing Then
+        wsTpl.Copy After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count)
+        Set wsO = ActiveSheet
+        wsO.Visible = xlSheetVisible
+    Else
+        '2. Try external template file if present
+        tplPath = ThisWorkbook.Path & "\RAW Files\" & TEMPLATE_FILE
+        If Len(Dir(tplPath)) = 0 Then tplPath = ThisWorkbook.Path & "\" & TEMPLATE_FILE
+        If Len(Dir(tplPath)) > 0 Then
+            Set wbT = Workbooks.Open(tplPath, UpdateLinks:=0, ReadOnly:=True)
+            wbT.Worksheets(1).Copy After:=ThisWorkbook.Worksheets(ThisWorkbook.Worksheets.Count)
+            Set wsO = ActiveSheet
+            wbT.Close SaveChanges:=False
+            Set wbT = Nothing
+        Else
+            Err.Raise vbObjectError + 2030, "modDBW", "The DBW template sheet was not found in this workbook."
+        End If
+    End If
     wsO.Name = shName
     Application.DisplayAlerts = oAlerts
     SetBusy True
