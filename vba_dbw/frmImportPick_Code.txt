@@ -1,0 +1,40 @@
+Option Explicit
+
+Public Confirmed As Boolean
+
+Private Sub UserForm_Initialize()
+    Confirmed = False
+    chkCF.Value = True
+    chkAPL.Value = True
+    chkPPG.Value = True
+End Sub
+
+Public Property Get DoCF() As Boolean
+    DoCF = chkCF.Value
+End Property
+
+Public Property Get DoAPL() As Boolean
+    DoAPL = chkAPL.Value
+End Property
+
+Public Property Get DoPPG() As Boolean
+    DoPPG = chkPPG.Value
+End Property
+
+Private Sub btnOK_Click()
+    Confirmed = True
+    Me.Hide
+End Sub
+
+Private Sub btnCancel_Click()
+    Confirmed = False
+    Me.Hide
+End Sub
+
+Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
+    If CloseMode = vbFormControlMenu Then
+        Cancel = True
+        Confirmed = False
+        Me.Hide
+    End If
+End Sub

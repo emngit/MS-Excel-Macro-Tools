@@ -2,7 +2,6 @@ Option Explicit
 
 'Dashboard sheet module: runs the Case/Item lookups and the one-rate rule whenever a line is edited.
 Private Sub Worksheet_Change(ByVal Target As Range)
-    If Intersect(Target, Me.Range("A17:V2016")) Is Nothing Then Exit Sub
     On Error GoTo EH
     Application.EnableEvents = False
     Application.ScreenUpdating = False
@@ -10,4 +9,13 @@ Private Sub Worksheet_Change(ByVal Target As Range)
 EH:
     Application.EnableEvents = True
     Application.ScreenUpdating = True
+End Sub
+
+'Selecting the Client or Customer value cell opens the type-ahead list built from the mapping sheets.
+Private Sub Worksheet_SelectionChange(ByVal Target As Range)
+    On Error GoTo EH
+    Application.EnableEvents = False
+    HandleDashboardSelect Me, Target
+EH:
+    Application.EnableEvents = True
 End Sub

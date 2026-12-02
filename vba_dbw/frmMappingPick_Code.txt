@@ -1,0 +1,78 @@
+Option Explicit
+
+'Type-ahead picker for the Dashboard Client / Customer cells (code-behind of the UserForm frmMappingPick).
+'Controls: lblHint, txtSearch, lstResults, lblCount, btnOK (Default), btnCancel (Cancel).
+Public Picked As String
+
+Private mDisp As Variant, mCode As Variant, mKeys As Variant, mN As Long
+Private mMap() As Long
+Private mBusy As Boolean
+
+Public Sub Setup(ByVal ttl As String, ByVal kind As String, ByVal disp As Variant, ByVal code As Variant, _
+                 ByVal keys As Variant, ByVal n As Long, ByVal seed As String)
+    Me.Caption = ttl
+    lblHint.Caption = "Type the first letters of the " & LCase$(kind) & " name or code. Up/Down to move, Enter to select."
+    mDisp = disp: mCode = code: mKeys = keys: mN = n
+    ReDim mMap(0 To n - 1)
+    Picked = ""
+    mBusy = True
+    txtSearch.Text = seed
+    mBusy = False
+    Refilter
+End Sub
+
+'Matches when the typed text is the start of the sign-on, the name, the master sign-on or the master name.
+Private Sub Refilter()
+    Dim i As Long, k As String, n As Long, items() As String
+    k = Chr$(1) & UCase$(LTrim$(txtSearch.Text))
+    ReDim items(0 To mN - 1)
+    For i = 0 To mN - 1
+        If InStr(1, mKeys(i), k, vbBinaryCompare) > 0 Then
+            mMap(n) = i
+            items(n) = mDisp(i)
+            n = n + 1
+        End If
+    Next i
+    lstResults.Clear
+    If n > 0 Then
+        ReDim Preserve items(0 To n - 1)
+        lstResults.List = items
+        lstResults.ListIndex = 0
+    End If
+    lblCount.Caption = n & " match(es)"
+End Sub
+
+Private Sub UserForm_Activate()
+    txtSearch.SetFocus
+    txtSearch.SelStart = Len(txtSearch.Text)
+End Sub
+
+Private Sub txtSearch_Change()
+    If Not mBusy Then Refilter
+End Sub
+
+Private Sub txtSearch_KeyDown(ByVal KeyCode As MSForms.ReturnInteger, ByVal Shift As Integer)
+    Select Case KeyCode
+        Case vbKeyDown
+            If lstResults.ListIndex < lstResults.ListCount - 1 Then lstResults.ListIndex = lstResults.ListIndex + 1
+            KeyCode = 0
+        Case vbKeyUp
+            If lstResults.ListIndex > 0 Then lstResults.ListIndex = lstResults.ListIndex - 1
+            KeyCode = 0
+    End Select
+End Sub
+
+Private Sub lstResults_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
+    btnOK_Click
+End Sub
+
+Private Sub btnOK_Click()
+    If lstResults.ListIndex < 0 Then Exit Sub
+    Picked = CStr(mCode(mMap(lstResults.ListIndex)))
+    Me.Hide
+End Sub
+
+Private Sub btnCancel_Click()
+    Picked = ""
+    Me.Hide
+End Sub

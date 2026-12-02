@@ -1,0 +1,34 @@
+Option Explicit
+
+'Contract event picker for the Dashboard Performance dates (code-behind of the UserForm frmEventPick).
+'Controls: lblHint, lblH1..lblH6 (column headings), lstEvents, btnOK (Default), btnCancel (Cancel).
+Public Choice As Long      'index of the chosen row, -1 when cancelled
+
+Public Sub Setup(ByVal ttl As String, ByVal hint As String, ByVal rows As Variant)
+    Me.Caption = ttl
+    lblHint.Caption = hint
+    Choice = -1
+    lstEvents.ColumnCount = 6
+    lstEvents.ColumnWidths = "70;90;90;66;66;50"
+    lstEvents.List = rows
+    lstEvents.ListIndex = 0
+End Sub
+
+Private Sub UserForm_Activate()
+    lstEvents.SetFocus
+End Sub
+
+Private Sub lstEvents_DblClick(ByVal Cancel As MSForms.ReturnBoolean)
+    btnOK_Click
+End Sub
+
+Private Sub btnOK_Click()
+    If lstEvents.ListIndex < 0 Then Exit Sub
+    Choice = lstEvents.ListIndex
+    Me.Hide
+End Sub
+
+Private Sub btnCancel_Click()
+    Choice = -1
+    Me.Hide
+End Sub
